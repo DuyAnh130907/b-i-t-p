@@ -1,0 +1,124 @@
+# ===============================
+# PHẦN MỀM TÍNH THUẾ THU NHẬP CÁ NHÂN
+# ===============================
+
+class TaxParams:
+    def __init__(self, personal=11000000, dependent=4400000):
+        self.personal = personal
+        self.dependent = dependent
+
+class Worker:
+    def __init__(self, name, year, dependents):
+        self.name = name
+        self.year = year
+        self.dependents = dependents
+
+def tinh_thue_thang(thu_nhap, params, worker):
+    tn_tinh_thue = thu_nhap - params.personal - worker.dependents * params.dependent
+    if tn_tinh_thue <= 0:
+        return 0
+    
+    brackets = [
+        (5000000, 0.05),
+        (5000000, 0.10),
+        (8000000, 0.15),
+        (14000000, 0.20),
+        (20000000, 0.25),
+        (28000000, 0.30),
+        (float('inf'), 0.35)
+    ]
+
+    tax = 0
+    remaining = tn_tinh_thue
+
+    for limit, rate in brackets:
+        if remaining <= 0:
+            break
+        taxable = min(remaining, limit)
+        tax += taxable * rate
+        remaining -= taxable
+
+    return round(tax)
+
+def main():
+    print("===== CHƯƠNG TRÌNH TÍNH THUẾ TNCN =====")
+
+    # Chức năng 1: Thiết lập giảm trừ
+    personal = int(input("Giảm trừ bản thân: "))
+    dependent = int(input("Giảm trừ người phụ thuộc: "))
+    params = TaxParams(personal, dependent)
+
+    # Chức năng 2: Thiết lập thông tin người lao động
+    name = input("Tên người lao động: ")
+    year = input("Năm tính thuế: ")
+    dependents = int(input("Số người phụ thuộc: "))
+    worker = Worker(name, year, dependents)
+
+    # Chức năng 3: Nhập thu nhập tháng
+    incomes = []
+    taxes = []
+
+    print("\n=== Nhập thu nhập từng tháng ===")
+    for i in range(12):
+        income = int(input(f"Thu nhập tháng {i+1}: "))
+        tax = tinh_thue_thang(income, params, worker)
+        incomes.append(income)
+        taxes.append(tax)
+
+    # Chức năng 4: Quyết toán
+    print("\n=== QUYẾT TOÁN THUẾ NĂM ===")
+    print(f"Người lao động: {worker.name} - Năm: {worker.year} - Người phụ thuộc: {worker.dependents}")
+    print("{:<8} {:<15} {:<15}".format("Tháng", "Thu nhập", "Thuế TNCN"))
+
+    total_tax = 0
+    for i in range(12):
+        print("{:<8} {:<15} {:<15}".format(i+1, incomes[i], taxes[i]))
+        total_tax += taxes[i]
+
+    print("\nTổng thuế đã tạm nộp:", total_tax)
+    print("Thuế thực tế cuối năm:", total_tax)   # Không tính lại theo năm
+    print("Số thuế nhận lại:", 0)  # Với mô hình đơn giản này
+
+if __name__ == "__main__":
+    main()
+===== CHƯƠNG TRÌNH TÍNH THUẾ TNCN =====
+Giảm trừ bản thân: 5
+Giảm trừ người phụ thuộc: 2
+Tên người lao động: Nguyen Duy Anh
+Năm tính thuế: 2027
+Số người phụ thuộc: 3
+
+=== Nhập thu nhập từng tháng ===
+Thu nhập tháng 1: 10000000
+Thu nhập tháng 2: 10000000
+Thu nhập tháng 3: 12000000
+Thu nhập tháng 4: 12500000
+Thu nhập tháng 5: 12000000
+Thu nhập tháng 6: 13000000
+Thu nhập tháng 7: 15000000
+Thu nhập tháng 8: 15000000
+Thu nhập tháng 9: 15250000
+Thu nhập tháng 10: 15500000
+Thu nhập tháng 11: 16000000
+Thu nhập tháng 12: 16000000
+
+=== QUYẾT TOÁN THUẾ NĂM ===
+Người lao động: Nguyen Duy Anh - Năm: 2027 - Người phụ thuộc: 3
+Tháng    Thu nhập        Thuế TNCN      
+1        10000000        749999         
+2        10000000        749999         
+3        12000000        1049998        
+4        12500000        1124998        
+5        12000000        1049998        
+6        13000000        1199998  
+7        15000000        1499998        
+8        15000000        1499998        
+9        15250000        1537498        
+10       15500000        1574998        
+11       16000000        1649998        
+12       16000000        1649998        
+Tổng thuế đã tạm nộp: 15337478
+Thuế thực tế cuối năm: 15337478
+Số thuế nhận lại: 0
+
+​
